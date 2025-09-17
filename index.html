@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congratulations 🎉</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #fdf6e3; }
+    .container { max-width: 400px; margin: 50px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    h2 { color: #d35400; animation: pop 1s ease-in-out; }
+    @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    button { background: green; color: white; border: none; padding: 10px; width: 100%; margin-top: 10px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    button:disabled { background: gray; cursor: not-allowed; }
+    input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎉 Congratulations! You Win ₹200 🎉</h2>
+    <div id="channels"></div>
+    <input type="text" id="upi" placeholder="Enter Your UPI ID" />
+    <button id="withdraw" disabled>Withdraw</button>
+    <p id="msg"></p>
+  </div>
+
+  <script>
+    let joined = {};
+    fetch('channels.json')
+      .then(r => r.json())
+      .then(channels => {
+        const div = document.getElementById('channels');
+        channels.forEach((c,i) => {
+          const btn = document.createElement('button');
+          btn.textContent = 'Join ' + c.title;
+          btn.onclick = () => { joined[i]=true; btn.textContent='✅ Joined ' + c.title; checkReady(); window.open(c.link, '_blank'); };
+          div.appendChild(btn);
+        });
+      });
+
+    function checkReady(){
+      const upi = document.getElementById('upi').value.trim();
+      fetch('channels.json').then(r=>r.json()).then(channels=>{
+        let all = channels.length>0 && channels.every((c,i)=>joined[i]);
+        document.getElementById('withdraw').disabled = !(all && upi);
+      });
+    }
+    document.getElementById('upi').addEventListener('input', checkReady);
+    document.getElementById('withdraw').onclick = () => {
+      document.getElementById('msg').textContent = 'Withdrawal Success ✅ Please wait 2-3 hours.';
+      fetch('apply.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'upi='+encodeURIComponent(document.getElementById('upi').value)});
+    }
+  </script>
+</body>
+</html>
